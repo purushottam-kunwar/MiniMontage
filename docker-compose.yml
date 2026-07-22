@@ -1,0 +1,29 @@
+# One-command local stack. Defaults use keyless/no-install providers so it runs
+# anywhere; swap the env values to go fully local-and-free (ollama + piper) or to
+# use Gemini's free tier. See README.md for the provider matrix.
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    environment:
+      LLM_PROVIDER: fake          # -> ollama (needs an ollama host) | gemini (needs key)
+      MEDIA_PROVIDER: wikimedia   # keyless, real stock images
+      TTS_PROVIDER: fake          # -> piper (mount a voice model + set PIPER_MODEL)
+      RENDERER: ffmpeg            # bundled in the image
+      CORS_ORIGINS: '["http://localhost:3000"]'
+    volumes:
+      - mm_data:/data
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_BASE: http://localhost:8000/api/v1
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+
+volumes:
+  mm_data:
